@@ -1,4 +1,6 @@
-on: [push]
+on:
+  push:
+  workflow_dispatch:  # Enables manual triggering
 
 name: test-coverage.yaml
 
@@ -33,6 +35,11 @@ jobs:
         with:
           extra-packages: any::covr, any::xml2
           needs: coverage
+
+      - name: Install itself
+        run: |
+          install.packages(".", repos = NULL, type = "source")
+        shell: Rscript {0}
 
       - name: Test coverage
         run: |

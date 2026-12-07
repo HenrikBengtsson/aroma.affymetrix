@@ -15,7 +15,6 @@ print(csR)
 checksum <- NULL
 
 strategies <- future:::supportedStrategies()
-strategies <- setdiff(strategies, "multiprocess")
 
 for (strategy in strategies) {
   message(sprintf("*** Using %s futures ...", sQuote(strategy)))

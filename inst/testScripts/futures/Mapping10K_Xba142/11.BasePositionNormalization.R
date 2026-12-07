@@ -14,7 +14,6 @@ print(csR)
 checksum <- NULL
 
 strategies <- future:::supportedStrategies()
-strategies <- setdiff(strategies, "multiprocess")
 
 message("Future strategies: ", paste(sQuote(strategies), collapse = ", "))
 mprint(future::sessionDetails())

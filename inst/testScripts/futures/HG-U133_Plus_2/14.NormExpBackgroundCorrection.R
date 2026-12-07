@@ -15,7 +15,6 @@ acs <- getAromaCellSequenceFile(cdf)
 print(acs)
 
 strategies <- future:::supportedStrategies()
-strategies <- setdiff(strategies, "multiprocess")
 
 checksum <- NULL
 

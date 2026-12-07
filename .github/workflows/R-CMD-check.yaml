@@ -131,6 +131,15 @@ jobs:
             echo "::endgroup::"
           done
           ls -la "${build_dir}"
+          echo "::group::makeindex on Rd2.idx"
+          which makeindex || true
+          (cd "${build_dir}" && makeindex Rd2.idx; echo "makeindex exit status: $?")
+          [ -f "${build_dir}/Rd2.ilg" ] && cat "${build_dir}/Rd2.ilg" || true
+          echo "::endgroup::"
+          echo "::group::Rd2.idx head and suspicious entries"
+          head -20 "${build_dir}/Rd2.idx"
+          grep -n -v -E '^\\indexentry\{[^}]*\}\{[0-9]+\}$' "${build_dir}/Rd2.idx" | head -40 || true
+          echo "::endgroup::"
 
       - name: Check
         if: runner.os != 'Windows'

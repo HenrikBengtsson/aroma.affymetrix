@@ -21,14 +21,6 @@ checksum <- NULL
 
 strategies <- future:::supportedStrategies()
 strategies <- setdiff(strategies, "multiprocess")
-if (require("future.batchtools")) {
-  strategies <- c(strategies, "batchtools_local")
-  if (any(grepl("PBS_", names(Sys.getenv())))) {
-    strategies <- c(strategies, "batchtools_torque")
-  } else if (any(grepl("SGE_", names(Sys.getenv())))) {
-    strategies <- c(strategies, "batchtools_sge")
-  }
-}
 
 message("Future strategies: ", paste(sQuote(strategies), collapse = ", "))
 mprint(future::sessionDetails())

@@ -15,12 +15,6 @@ checksum <- NULL
 
 strategies <- future:::supportedStrategies()
 strategies <- setdiff(strategies, "multiprocess")
-if (require("future.batchtools")) {
-  strategies <- c(strategies, "batchtools_local")
-  if (any(grepl("PBS_", names(Sys.getenv())))) {
-    strategies <- c(strategies, "batchtools_torque")
-  }
-}
 
 for (strategy in strategies) {
   message(sprintf("*** Using %s futures ...", sQuote(strategy)))

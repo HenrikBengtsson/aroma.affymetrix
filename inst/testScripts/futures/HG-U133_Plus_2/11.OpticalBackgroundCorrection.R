@@ -16,12 +16,6 @@ print(acs)
 
 strategies <- future:::supportedStrategies()
 strategies <- setdiff(strategies, "multiprocess")
-if (require("future.batchtools")) {
-  strategies <- c(strategies, "batchtools_local")
-  if (any(grepl("PBS_", names(Sys.getenv())))) {
-    strategies <- c(strategies, "batchtools_torque")
-  }
-}
 
 checksum <- NULL
 

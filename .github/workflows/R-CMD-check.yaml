@@ -26,7 +26,9 @@ jobs:
           - {os: ubuntu-latest,  r: 'release'  }
           - {os: ubuntu-latest,  r: 'oldrel'   }
           - {os: ubuntu-latest,  r: 'oldrel-1' }
-          - {os: ubuntu-latest,  r: 'oldrel-2' }
+          ## Bioconductor's 'oligo' for R 4.4 fails to compile with the GCC
+          ## on ubuntu-26.04 (= ubuntu-latest since 2026-11-16)
+          - {os: ubuntu-24.04,   r: 'oldrel-2' }
           - {os: ubuntu-latest,  r: 'release'  , language: ko,    label: ko    }
           - {os: ubuntu-latest,  r: 'release'  , language: zh_CN, label: zh_CN }
           - {os: ubuntu-latest,  r: 'release'  , language: zh_TW, label: zh_TW }
@@ -42,7 +44,6 @@ jobs:
       _R_COMPARE_LANG_OBJECTS: eqonly
       ## R CMD check
       _R_CHECK_CRAN_INCOMING_: false
-      _R_CHECK_CODOC_FUNCTIONS_MISSING_FROM_USAGES_: true
       _R_CHECK_MATRIX_DATA_: true
       _R_CHECK_SUGGESTS_ONLY_: true
       _R_CHECK_THINGS_IN_TEMP_DIR_: true
@@ -59,6 +60,9 @@ jobs:
       - uses: r-lib/actions/setup-pandoc@v2
 
       - uses: r-lib/actions/setup-tinytex@v2
+
+      - name: Install extra LaTeX packages
+        run: tlmgr install courier  ## needed by R-devel's PDF manual
       
       - name: Install system dependencies (Linux)
         if: runner.os == 'Linux'

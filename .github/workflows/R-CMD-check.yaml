@@ -22,7 +22,8 @@ jobs:
 #          - {os: macOS-latest,   r: 'devel'    }
           - {os: macOS-latest,   r: 'release'  }
 #          - {os: macOS-latest,   r: 'oldrel'   }
-          - {os: ubuntu-latest,  r: 'devel'    }
+          ## FIXME: PDF manual with index fails on R-devel; see 'Diagnose' step
+          - {os: ubuntu-latest,  r: 'devel'    , no_manual: true }
           - {os: ubuntu-latest,  r: 'release'  }
           - {os: ubuntu-latest,  r: 'oldrel'   }
           - {os: ubuntu-latest,  r: 'oldrel-1' }
@@ -109,11 +110,33 @@ jobs:
           tryCatch(log("a"), error = conditionMessage)
         shell: Rscript {0}
 
+      - name: Diagnose PDF manual with index (TEMPORARY)
+        if: runner.os != 'Windows' && matrix.config.no_manual
+        continue-on-error: true
+        run: |
+          build_dir="${RUNNER_TEMP}/Rd2pdf"
+          set +e
+          R CMD Rd2pdf --batch --no-preview --force --no-clean \
+            --build-dir="${build_dir}" --output="${RUNNER_TEMP}/manual.pdf" . \
+            > "${RUNNER_TEMP}/Rd2pdf.out" 2>&1
+          echo "Rd2pdf exit status: $?"
+          set -e
+          echo "::group::Rd2pdf output"
+          cat "${RUNNER_TEMP}/Rd2pdf.out"
+          echo "::endgroup::"
+          for f in "${build_dir}"/Rd2.log "${build_dir}"/Rd2.ilg; do
+            [ -f "$f" ] || continue
+            echo "::group::$f (errors and warnings)"
+            grep -n -B2 -A8 -E '^!|Error|rror:|Warning' "$f" | grep -v -E 'hbox|^--$' | head -200
+            echo "::endgroup::"
+          done
+          ls -la "${build_dir}"
+
       - name: Check
         if: runner.os != 'Windows'
         run: |
           rcmdcheck::rcmdcheck(
-            args = "--as-cran",
+            args = c("--as-cran", if ("${{ matrix.config.no_manual }}" == "true") "--no-manual"),
             check_dir = "check"
           )
         shell: Rscript {0}
